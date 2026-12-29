@@ -1,56 +1,125 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import { AuthProvider, useAuth } from '../contexts/AuthContext';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  anchor: '(tabs)',
-};
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+function RootNavigator() {
+  const { user, profile, loading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  const currentRoute = segments[0] as string | undefined;
+
+  useEffect(() => {
+    if (loading) return;
+
+    const publicRoutes = [
+      '(tabs)',
+      'onboarding',
+      'login',
+      'register',
+    ];
+
+    const adminRoutes = [
+      'admin-dashboard',
+      'users',
+      'materials',
+      'progress',
+      'announcements',
+    ];
+
+    const userRoutes = [
+      'user-dashboard',
+      'user-announcements',
+    ];
+
+    if (!user) {
+      if (!publicRoutes.includes(currentRoute ?? '')) {
+        router.replace('/login');
+      }
+      return;
+    }
+
+    if (!profile) {
+      router.replace('/login');
+      return;
+    }
+
+
+    if (
+      adminRoutes.includes(currentRoute ?? '') &&
+      profile.role !== 'admin'
+    ) {
+      router.replace('/user-dashboard');
+      return;
+    }
+
+    if (
+      userRoutes.includes(currentRoute ?? '') &&
+      profile.role !== 'user'
+    ) {
+      router.replace('/admin-dashboard');
+    }
+  }, [user, profile, loading, currentRoute, router]);
+
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ headerShown: false }} />
+      <Stack.Screen name="user-dashboard" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="admin-dashboard" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="materials" options={{ headerShown: false }} />
+      <Stack.Screen name="users" options={{ headerShown: false }} />
+      <Stack.Screen name="progress" options={{ headerShown: false }} />
+      <Stack.Screen name="profile" options={{ headerShown: false }} />
+      <Stack.Screen name="announcements" options={{ headerShown: false }} />
+      <Stack.Screen name="user-announcements" options={{ headerShown: false }} />
+      <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
+    if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
-
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  if (!loaded) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider value={DefaultTheme}>
+        <RootNavigator />
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
+
+
+
+
+
+

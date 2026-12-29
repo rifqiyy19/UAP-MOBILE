@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Environment variables
+.env
+
+# Temporary editing backups
+*.backup-notification
+*.backup-read-status
+*.backup.tsx
