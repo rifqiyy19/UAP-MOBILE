@@ -11,6 +11,7 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { sendTaskCompletionNotification } from '../utils/notificationService';
 
 export default function UserDashboard() {
   const router = useRouter();
@@ -189,6 +190,12 @@ export default function UserDashboard() {
         'Gagal Menyimpan',
         error.message || 'Progres belum berhasil disimpan ke server.'
       );
+    } else if (nextDone) {
+      try {
+        await sendTaskCompletionNotification(currentTask.title);
+      } catch (notificationError) {
+        console.warn('Notifikasi gagal dikirim:', notificationError);
+      }
     }
   }
 
@@ -298,6 +305,20 @@ export default function UserDashboard() {
             </Pressable>
           ))}
         </View>
+
+        <Pressable
+          style={styles.announcementButton}
+          onPress={() => router.push('/device-access')}
+        >
+          <Text style={styles.announcementIcon}>📱</Text>
+          <View style={styles.announcementInfo}>
+            <Text style={styles.announcementTitle}>Device Access</Text>
+            <Text style={styles.announcementSubtitle}>
+              Informasi perangkat dan pilih dokumen
+            </Text>
+          </View>
+          <Text style={styles.announcementArrow}>›</Text>
+        </Pressable>
 
         <Pressable
           style={styles.announcementButton}
@@ -580,6 +601,8 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
 });
+
+
 
 
 

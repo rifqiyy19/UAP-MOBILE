@@ -1,4 +1,4 @@
-import { useFonts } from 'expo-font';
+﻿import { useFonts } from 'expo-font';
 import {
   DefaultTheme,
   Stack,
@@ -39,11 +39,12 @@ function RootNavigator() {
       'materials',
       'progress',
       'announcements',
-    ];
+   ];
 
     const userRoutes = [
       'user-dashboard',
       'user-announcements',
+      'device-access',
     ];
 
     if (!user) {
@@ -89,6 +90,7 @@ function RootNavigator() {
       <Stack.Screen name="profile" options={{ headerShown: false }} />
       <Stack.Screen name="announcements" options={{ headerShown: false }} />
       <Stack.Screen name="user-announcements" options={{ headerShown: false }} />
+      <Stack.Screen name="device-access" options={{ headerShown: false }} />
       <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
     </Stack>
   );
@@ -117,6 +119,9 @@ export default function RootLayout() {
     </AuthProvider>
   );
 }
+
+
+
 
 
 

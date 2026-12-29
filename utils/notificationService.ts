@@ -72,3 +72,22 @@ export async function sendTestNotification(): Promise<void> {
     },
   });
 }
+
+export async function sendTaskCompletionNotification(
+  taskTitle: string
+): Promise<void> {
+  await prepareNotification();
+
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Checklist Berhasil!',
+      body: `Kamu telah menyelesaikan: ${taskTitle}`,
+      sound: 'default',
+      ...(Platform.OS === 'android' ? { channelId: 'onboarding' } : {}),
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 2,
+    },
+  });
+}
